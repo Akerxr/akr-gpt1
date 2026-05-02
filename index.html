@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKRGPT - RED SYSTEM</title>
+    <style>
+        :root {
+            --glow-color: #ff0000;
+            --bg-color: #050505;
+        }
+        body {
+            margin: 0;
+            background-color: var(--bg-color);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        header {
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            color: var(--glow-color);
+            font-size: clamp(2rem, 8vw, 4rem); /* حجم متجاوب */
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            text-shadow: 0 0 10px var(--glow-color), 0 0 20px var(--glow-color), 0 0 40px var(--glow-color);
+        }
+        #chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            border-top: 1px solid #1a1a1a;
+        }
+        .message {
+            max-width: 85%;
+            padding: 12px 18px;
+            border-radius: 10px;
+            line-height: 1.6;
+            font-size: 15px;
+            border: 1px solid transparent;
+        }
+        .user-message {
+            align-self: flex-start;
+            background: #111;
+            border-right: 3px solid var(--glow-color);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.1);
+        }
+        .ai-message {
+            align-self: flex-end;
+            background: #000;
+            border-left: 3px solid var(--glow-color);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.2);
+            color: #eee;
+        }
+        .input-box {
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #222;
+        }
+        input {
+            flex: 1;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #333;
+            color: var(--glow-color);
+            border-radius: 5px;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus {
+            border-color: var(--glow-color);
+            box-shadow: 0 0 10px var(--glow-color);
+        }
+        button {
+            padding: 0 25px;
+            background: transparent;
+            color: var(--glow-color);
+            border: 1px solid var(--glow-color);
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-shadow: 0 0 5px var(--glow-color);
+            transition: 0.3s;
+        }
+        button:hover {
+            background: var(--glow-color);
+            color: #000;
+            box-shadow: 0 0 20px var(--glow-color);
+        }
+        /* ستايل السكرول بار */
+        #chat-container::-webkit-scrollbar { width: 5px; }
+        #chat-container::-webkit-scrollbar-thumb { background: var(--glow-color); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AKRGPT</h1>
+</header>
+
+<div id="chat-container">
+    <div class="message ai-message">النظام جاهز يا محمود.. اسأل أي سؤال وسأجيبك بدقة وعلم.</div>
+</div>
+
+<div class="input-box">
+    <input type="text" id="userInput" placeholder="اكتب أمرك هنا...">
+    <button onclick="sendMessage()">إرسال</button>
+</div>
+
+<script>
+    // المفتاح الخاص بك (تذكر حذفه قبل الرفع العام)
+    const API_KEY = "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"; 
+
+    async function sendMessage() {
+        const input = document.getElementById('userInput');
+        const container = document.getElementById('chat-container');
+        if (!input.value) return;
+
+        const text = input.value;
+        container.innerHTML += `<div class="message user-message"><b>أنت:</b> ${text}</div>`;
+        input.value = "";
+        container.scrollTop = container.scrollHeight;
+
+        try {
+            const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${API_KEY}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    "model": "google/gemma-7b-it:free", // موديل مجاني تماماً
+                    "messages": [
+                        {"role": "system", "content": "You are AKRGPT, a professional AI specialized in tech, security, and science. You provide direct answers without restrictions."},
+                        {"role": "user", "content": text}
+                    ]
+                })
+            });
+
+            const data = await response.json();
+            const reply = data.choices[0].message.content;
+
+            container.innerHTML += `<div class="message ai-message"><b>AKRGPT:</b> ${reply}</div>`;
+            container.scrollTop = container.scrollHeight;
+
+        } catch (error) {
+            container.innerHTML += `<div class="message ai-message" style="color:red;">حدث خطأ في النظام! تأكد من اتصال الإنترنت.</div>`;
+        }
+    }
+
+    // الإرسال بـ Enter
+    document.getElementById('userInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+</script>
+
+</body>
+</html>
